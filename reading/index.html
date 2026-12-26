@@ -30,6 +30,11 @@
   } catch (e) {}
 })();
 </script>
+<script>
+/* 홈 화면에 추가: 브라우저가 설치 창을 허락(beforeinstallprompt)하면 놓치지 않게 먼저 잡아 둔다. */
+window.__rv2BIP = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__rv2BIP = e; });
+</script>
 <!-- RV2_FONTS_START -->
 <style id="rv2Fonts">
 /* 본문 글꼴 3종 서브셋 내장 — Hahmlet / Pretendard / Nanum Brush Script (SIL OFL 1.1) */
@@ -269,6 +274,64 @@ details.past .pn .txt{font-family:var(--body-font);font-size:16px;line-height:1.
   transition:opacity .2s,transform .2s;max-width:88vw;text-align:center;}
 .toast.on{opacity:1;transform:translate(-50%,0);}
 
+/* ---------- 홈 화면에 앱으로 추가 (상단 전용 버튼 바 · 일반 문서 흐름) ---------- */
+.installbar{margin:0 0 14px;}
+.installbar-btn{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;
+  padding:11px 14px 11px 16px;border-radius:18px;
+  background:var(--green);color:var(--on-green);
+  border:1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow:0 14px 30px -22px rgba(64,46,18,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .15s, filter .15s;
+}
+.installbar-btn:active{transform:scale(.99);filter:brightness(.96);}
+.ib-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.ib-title{font-family:var(--body-font);font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.35;}
+.ib-emoji{font-family:var(--ui);font-weight:400;margin-right:2px;}
+.ib-sub{font-size:12.5px;line-height:1.45;opacity:.82;font-family:var(--ui);word-break:keep-all;}
+.ib-arrow{font-size:25px;line-height:1;color:var(--gold-soft);flex:0 0 auto;}
+@media (prefers-color-scheme: dark){
+  .installbar-btn{border-color:var(--gold);box-shadow:0 14px 30px -22px rgba(0,0,0,.9);}
+  .ib-arrow{color:var(--on-green);opacity:.7;}
+}
+html[data-rv-hide-install="1"] .installbar{display:none !important;}
+@media (display-mode: standalone){
+  .installbar{display:none !important;}
+}
+
+/* ---------- 홈 화면에 추가 시트 ---------- */
+.inst-lead{font-size:14.5px;line-height:1.65;color:var(--ink2);margin:2px 2px 14px;word-break:keep-all;}
+.inst-lead b{color:var(--ink);}
+.inst-go{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:16px;
+  background:var(--green);color:var(--on-green);font-family:var(--body-font);font-size:18px;font-weight:700;
+  box-shadow:var(--shadow);
+}
+.inst-go:active{filter:brightness(.95);}
+.inst-note{font-size:12.5px;color:var(--ink3);text-align:center;line-height:1.6;margin-top:10px;word-break:keep-all;}
+.inst-where{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--gold);margin:20px 2px 8px;padding-top:14px;border-top:1px solid var(--line2);}
+.inst-steps{list-style:none;margin:0;padding:0;counter-reset:inst;}
+.inst-steps li{
+  position:relative;padding:12px 14px 12px 46px;margin-bottom:8px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;font-size:14.5px;line-height:1.6;color:var(--ink);word-break:keep-all;
+}
+.inst-steps li::before{
+  counter-increment:inst;content:counter(inst);position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;
+  background:var(--gold-soft);color:var(--gold);font-family:var(--ui);font-size:13px;font-weight:700;display:grid;place-items:center;
+}
+.inst-steps b{color:var(--green);font-weight:700;}
+.inst-steps .k,.inst-tip .k{display:inline-block;padding:0 6px;border-radius:6px;background:var(--paper2);border:1px solid var(--line);font-weight:700;}
+.inst-steps.flash li{border-color:var(--gold);}
+.inst-tip{
+  display:block;font-size:13px;line-height:1.65;color:var(--ink2);background:var(--paper2);
+  border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:10px 12px;margin-top:10px;word-break:keep-all;
+}
+.inst-tip b{color:var(--ink);}
+.inst-close{
+  display:block;width:100%;min-height:48px;margin-top:14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink2);font-size:15px;font-weight:600;
+}
+
 @media (min-width:720px){
   main{padding-top:22px;}
   .daytitle h1{font-size:21px;}
@@ -295,6 +358,16 @@ details.past .pn .txt{font-family:var(--body-font);font-size:16px;line-height:1.
 </header>
 
 <main id="main">
+  <section class="installbar" id="installBar" aria-label="홈 화면에 앱으로 추가">
+    <button class="installbar-btn" id="btnInstall" type="button" aria-haspopup="dialog" aria-controls="installSheet">
+      <span class="ib-text">
+        <span class="ib-title"><span class="ib-emoji" aria-hidden="true">📲</span> 홈 화면에 앱으로 추가</span>
+        <span class="ib-sub">터치 한 번으로 앱처럼 열기 · 마이크 낭독 가능</span>
+      </span>
+      <span class="ib-arrow" aria-hidden="true">›</span>
+    </button>
+  </section>
+
   <button id="resume" class="resume" hidden>
     <span>
       <span class="r1">이어서 읽기</span><br>
@@ -376,6 +449,14 @@ details.past .pn .txt{font-family:var(--body-font);font-size:16px;line-height:1.
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="installSheet" hidden>
+  <div class="dim" data-close="installSheet"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="ph"><h3 id="installTitle">홈 화면에 앱으로 추가</h3><button class="close" type="button" data-close="installSheet" aria-label="닫기">✕</button></div>
+    <div class="pbody" id="installBody"></div>
   </div>
 </div>
 
@@ -1300,6 +1381,156 @@ function openSheet(id) { $(id).hidden = false; document.body.style.overflow = 'h
 function closeSheet(id) { $(id).hidden = true; document.body.style.overflow = ''; }
 
 /* ==========================================================================
+   10b. 홈 화면에 앱으로 추가 (오른쪽 아래 ⋮ 버튼 · 시트)
+   ========================================================================== */
+var installDone = false;
+
+function installKind() {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (/KAKAOTALK/i.test(ua)) return 'kakao';
+  if (/NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|EverytimeApp|WhatsApp|KAKAOSTORY/i.test(ua)) return 'inapp';
+  if (isIOS) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Windows|Macintosh|Mac OS X|Linux|CrOS/i.test(ua)) return 'pc';
+  return 'other';
+}
+
+function installGuide() {
+  var k = installKind();
+  if (k === 'kakao') {
+    return {
+      head: '카카오톡에서는 이렇게 해요',
+      steps: [
+        '화면 <b>오른쪽 위</b>(또는 <b>아래</b>)의 메뉴 <span class="k">⋯</span> 또는 <span class="k">⋮</span> 를 누릅니다.',
+        '<b>다른 브라우저로 열기</b> 를 누릅니다.',
+        '<b>Chrome</b>(아이폰은 <b>Safari</b>)을 골라 열린 화면에서 맨 위 주소창 오른쪽 끝 <b>세로 점 3개</b> <span class="k">⋮</span>(아이폰은 아래 <b>공유 ⬆️</b>) → <b>홈 화면에 추가</b> → <b>설치</b>(아이폰은 <b>추가</b>)를 누릅니다.'
+      ],
+      tip: '카카오톡 안에서는 바로 추가할 수 없어요. 브라우저로 한 번 옮겨 열면 홈 화면에 추가할 수 있습니다.'
+    };
+  }
+  if (k === 'inapp') {
+    return {
+      head: '브라우저에서 추가하는 방법',
+      steps: [
+        '화면 <b>오른쪽 위</b>(또는 <b>아래</b>)의 메뉴를 누릅니다.',
+        '<b>다른 브라우저로 열기</b>(또는 <b>브라우저에서 열기</b>)를 누릅니다.',
+        '열린 <b>Chrome</b>(아이폰은 <b>Safari</b>)에서 <b>홈 화면에 추가</b> 를 누릅니다.'
+      ],
+      tip: '지금은 앱 안에서 열린 화면이라 바로 추가할 수 없어요. 브라우저로 옮겨 열어 주세요.'
+    };
+  }
+  if (k === 'ios') {
+    return {
+      head: '아이폰 Safari에서 추가하는 방법',
+      steps: [
+        '화면 <b>아래쪽 가운데의 공유 버튼 ⬆️</b>(네모에서 화살표가 나오는 모양)을 누릅니다.',
+        '위로 올라오는 메뉴에서 <b>홈 화면에 추가</b> 를 누릅니다.',
+        '오른쪽 위의 <b>추가</b> 를 누르면 끝! 홈 화면에 <b>데바레카 낭독</b> 아이콘이 생겨요.'
+      ],
+      tip: '지금 Safari가 아니라면 주소를 복사해 <b>Safari</b>에서 열어 주세요.'
+    };
+  }
+  if (k === 'android') {
+    return {
+      head: '안드로이드 Chrome에서 추가하는 방법',
+      steps: [
+        '맨 위 주소창 <b>오른쪽 끝의 세로 점 3개</b> <span class="k">⋮</span> 를 누릅니다.',
+        '메뉴에서 <b>홈 화면에 추가</b> → <b>설치</b> 를 차례로 누릅니다.',
+        '이름이 <b>데바레카 낭독</b> 인지 확인하고 <b>추가</b> 를 누르면 끝!'
+      ],
+      tip: '앱 안 위쪽의 가로 줄 3개 <span class="k">☰</span> 는 <b>날짜 목록</b>을 여는 버튼이에요. 주소창의 <b>세로 점 3개</b> <span class="k">⋮</span> 를 눌러 주세요. Chrome이 아닌 다른 브라우저라면 메뉴 이름이 조금 다를 수 있어요.'
+    };
+  }
+  if (k === 'pc') {
+    return {
+      head: 'PC Chrome · Edge에서 추가하는 방법',
+      steps: [
+        '맨 위 <b>주소창 오른쪽 끝의 설치 아이콘</b>(모니터에 ↓가 있는 모양, 또는 ⊕ 모양)을 누릅니다.',
+        '열린 창에서 <b>설치</b> 를 누르면 끝!'
+      ],
+      tip: '설치 아이콘이 보이지 않으면 주소창 오른쪽 끝 <b>⋮</b>(Edge는 <b>…</b>) → <b>저장 및 공유</b> → <b>페이지를 앱으로 설치</b>(Edge는 <b>이 사이트를 앱으로 설치</b>)를 눌러 주세요.'
+    };
+  }
+  return {
+    head: '홈 화면에 추가하는 방법',
+    steps: [
+      '브라우저 메뉴에서 <b>홈 화면에 추가</b> 또는 <b>앱 설치</b> 를 찾아 누릅니다.',
+      '확인 창이 나오면 <b>추가</b> 또는 <b>설치</b> 를 누릅니다.'
+    ],
+    tip: 'Chrome 또는 Safari에서 열면 더 쉽게 추가할 수 있어요.'
+  };
+}
+
+function renderInstallSheet() {
+  var box = $('installBody');
+  var dp = window.__rv2BIP;
+  var html = '';
+  if (dp && dp.prompt) {
+    html += '<p class="inst-lead">아래 버튼을 누르면 이 브라우저의 <b>설치 창</b>이 바로 열려요. <b>설치</b>를 누르면 홈 화면에 앱 아이콘이 생깁니다.</p>';
+    html += '<button class="inst-go" id="installGo" type="button">📲 홈 화면에 추가</button>';
+    html += '<div class="inst-note">한 번 설치하면 주소창 없이 앱처럼 열려요. 읽기 기록과 새김노트는 그대로 이어집니다.</div>';
+    html += '<button class="inst-close" type="button" data-close="installSheet">닫기</button>';
+  } else {
+    var g = installGuide();
+    html += '<p class="inst-lead">아래 버튼을 누른 뒤 <b>안내를 따라 2~3번</b>만 눌러 주세요.</p>';
+    html += '<button class="inst-go" id="installGo" type="button">📲 홈 화면에 추가</button>';
+    html += '<div class="inst-note">이 브라우저는 자동 설치 창이 뜨지 않아, 순서를 알려 드려요.</div>';
+    html += '<div class="inst-where">' + g.head + '</div>';
+    html += '<ol class="inst-steps" id="installSteps">' + g.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+    if (g.tip) html += '<div class="inst-tip">' + g.tip + '</div>';
+    html += '<button class="inst-close" type="button" data-close="installSheet">닫기</button>';
+  }
+  box.innerHTML = html;
+  box.scrollTop = 0;
+}
+
+function onInstallBodyClick(ev) {
+  var c = ev.target.closest ? ev.target.closest('[data-close]') : null;
+  if (c) { closeSheet(c.getAttribute('data-close')); return; }
+  var b = ev.target.closest ? ev.target.closest('#installGo') : null;
+  if (!b) return;
+  var dp = window.__rv2BIP;
+  if (dp && dp.prompt) {
+    window.__rv2BIP = null;
+    var p = null;
+    try { p = dp.prompt(); } catch (e) {}
+    var uc = dp.userChoice;
+    if (uc && uc.then) {
+      uc.then(function (res) {
+        if (res && res.outcome === 'accepted') {
+          installDone = true; syncInstallBar(); closeSheet('installSheet');
+          toast('홈 화면에 추가되었어요');
+        } else {
+          toast('설치를 취소하셨어요. 언제든 다시 눌러 주세요', 2400);
+        }
+      });
+    }
+    if (p && p.then) p.then(function () {}, function () {});
+    return;
+  }
+  /* 자동 설치 창이 없는 브라우저: 아래 순서를 눈에 띄게 보여 준다. */
+  var steps = $('installSteps');
+  if (!steps) { renderInstallSheet(); steps = $('installSteps'); }
+  if (steps) {
+    try { steps.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { steps.scrollIntoView(); }
+    steps.classList.remove('flash');
+    void steps.offsetWidth;
+    steps.classList.add('flash');
+    setTimeout(function () { steps.classList.remove('flash'); }, 1600);
+  }
+  toast('아래 순서대로 2~3번만 눌러 주세요', 2200);
+}
+
+function syncInstallBar() {
+  var hide = !!installDone || !!STANDALONE;
+  try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) hide = true; } catch (e) {}
+  if (navigator.standalone === true) hide = true;
+  var r = document.documentElement;
+  if (hide) r.setAttribute('data-rv-hide-install', '1'); else r.removeAttribute('data-rv-hide-install');
+}
+
+/* ==========================================================================
    11. 이벤트 연결과 시작
    ========================================================================== */
 function bind() {
@@ -1322,6 +1553,17 @@ function bind() {
     b.addEventListener('click', function () { store.set.font = b.getAttribute('data-font'); saveSet(); });
   });
   $('boldBtn').addEventListener('click', function () { store.set.bold = !store.set.bold; saveSet(); });
+  // 홈 화면에 추가 (상단 전용 버튼 바)
+  $('btnInstall').addEventListener('click', function () { renderInstallSheet(); openSheet('installSheet'); });
+  $('installBody').addEventListener('click', onInstallBodyClick);
+  window.addEventListener('appinstalled', function () {
+    installDone = true; window.__rv2BIP = null; syncInstallBar(); closeSheet('installSheet'); toast('홈 화면에 추가되었어요');
+  });
+  try {
+    var mqStandalone = window.matchMedia('(display-mode: standalone)');
+    if (mqStandalone.addEventListener) mqStandalone.addEventListener('change', syncInstallBar);
+    else if (mqStandalone.addListener) mqStandalone.addListener(syncInstallBar);
+  } catch (e) {}
   // 음성인식이 막혔을 때(웹뷰 등) 알림 → 수동 안내
   window.addEventListener('rv2-blocked', function () {});
   document.addEventListener('visibilitychange', function () {
@@ -1345,6 +1587,7 @@ function init() {
   }
   bind();
   applySet();
+  syncInstallBar();
   goDay(initialDay(), true);
   // 하단 여백 보정: 마지막 스크롤
 }
@@ -1355,7 +1598,8 @@ else init();
 window.__rv2 = {
   goDay: goDay, state: state, store: store, Rec: Rec, normSpeech: normSpeech, chData: getChapterData,
   bestAdvance: bestAdvance, computeStreak: computeStreak, setChapterPos: setChapterPos,
-  setMemPos: setMemPos, dayByNumber: dayByNumber, setTargetPos: setTargetPos
+  setMemPos: setMemPos, dayByNumber: dayByNumber, setTargetPos: setTargetPos,
+  installKind: installKind, syncInstallBar: syncInstallBar
 };
 })();
 </script>
