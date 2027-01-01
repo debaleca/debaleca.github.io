@@ -2532,15 +2532,19 @@ function showExtBar(mode) {
     });
   }
   var go = $('rdExtGo'), title = $('rdExtTitle'), desc = $('rdExtDesc');
-  if (isAndroidDevice()) { go.hidden = false; go.textContent = '크롬으로 열기'; go.href = chromeIntentUrl() || '#'; }
-  else if (isIOSDevice()) { go.hidden = false; go.textContent = 'Safari로 열기'; go.href = kakaoOpenExternalUrl(); }
-  else { go.hidden = true; }
+  /* 버튼은 '외부 브라우저로 옮길 수 있는 경우'에만 보인다:
+     안드로이드(크롬 intent 는 다른 앱 웹뷰에서도 열림 · 카톡은 openExternal 도 됨) · 아이폰은 카카오톡일 때만(Safari) */
+  var canGo = (mode !== 'perm') && (isAndroidDevice() || (isIOSDevice() && isKakaoTalk()));
+  if (canGo && isAndroidDevice()) { go.hidden = false; go.textContent = '크롬으로 열기'; go.href = chromeIntentUrl() || '#'; }
+  else if (canGo && isIOSDevice()) { go.hidden = false; go.textContent = 'Safari로 열기'; go.href = kakaoOpenExternalUrl(); }
+  else { go.hidden = true; go.setAttribute('href', '#'); }
   if (mode === 'kakao') {
     title.textContent = '카카오톡에서는 마이크 낭독이 잘 안 돼요';
     desc.textContent = isIOSDevice() ? 'Safari로 열면 소리 내어 읽는 낭독이 제대로 돼요.' : '크롬으로 열면 소리 내어 읽는 낭독이 제대로 돼요.';
   } else if (mode === 'inapp') {
     title.textContent = '외부 브라우저(크롬)에서 열기';
-    desc.textContent = (isAndroidDevice() || isIOSDevice()) ? '이 화면에서는 마이크를 쓸 수 없어요. 크롬으로 열면 낭독이 돼요.' : '이 화면에서는 마이크를 쓸 수 없어요. 브라우저에서 열어 주세요.';
+    desc.textContent = isAndroidDevice() ? '이 화면에서는 마이크를 쓸 수 없어요. 크롬으로 열면 소리 내어 읽는 낭독이 돼요.'
+      : (isIOSDevice() ? '이 화면에서는 마이크를 쓸 수 없어요. Safari에서 열면 소리 내어 읽는 낭독이 돼요.' : '이 화면에서는 마이크를 쓸 수 없어요. 브라우저에서 열어 주세요.');
   } else {
     title.textContent = '마이크를 쓸 수 없어요';
     desc.textContent = '주소창의 자물쇠(사이트 설정)에서 마이크를 허용해 주세요.';
